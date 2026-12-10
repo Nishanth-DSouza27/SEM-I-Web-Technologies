@@ -1,0 +1,543 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Venues, Vendors, Services &amp; Bookings – EventAura</title>
+    <meta
+      name="description"
+      content="Manage partner venues, vendors, services, and bookings with JavaScript validation, persistent localStorage CRUD, and dynamic search."
+    />
+    <link rel="stylesheet" href="assets/style.css" />
+  </head>
+  <body>
+    <!-- TOP NAVIGATION BAR -->
+    <header class="top-navbar">
+      <a href="index.html" class="brand-wordmark">✦ EVENT<span>AURA</span></a>
+
+      <nav class="nav-links" aria-label="Main Navigation">
+        <a href="index.html" class="nav-link">Home</a>
+        <a href="event-management.html" class="nav-link">Events</a>
+        <a href="wedding-management.html" class="nav-link">Weddings</a>
+        <a href="dashboard.html" class="nav-link">Dashboard</a>
+        <a href="services.html" class="nav-link active">Services</a>
+        <a href="reports.html" class="nav-link">Reports</a>
+        <a href="admin/index.html" class="nav-link">Admin</a>
+      </nav>
+
+      <div class="nav-actions">
+        <span id="navUserWelcome" class="user-welcome" style="display: none;"></span>
+        <button type="button" id="navAuthBtn" class="btn btn-primary btn-sm" onclick="handleAuthButtonClick()">
+          Sign In
+        </button>
+      </div>
+    </header>
+
+    <!-- MAIN WORKSPACE -->
+    <main class="main-container">
+      <!-- PHASE 2: HTTP SIMULATION LOG -->
+      <div class="http-simulation-banner">
+        <div>
+          <strong>Phase 2 Client-Server Flow:</strong>
+          <span id="httpSimulationLog">Ready for GET/POST operations...</span>
+        </div>
+        <div class="meta-inline">
+          Venues: <strong id="statTotalVenues" class="tabular-nums">0</strong> · Vendors:
+          <strong id="statTotalVendors" class="tabular-nums">0</strong> · Services:
+          <strong id="statTotalServices" class="tabular-nums">0</strong> · Bookings:
+          <strong id="statTotalBookings" class="tabular-nums">0</strong>
+        </div>
+      </div>
+
+      <!-- PAGE HEADER -->
+      <div class="page-header">
+        <div>
+          <span class="page-kicker">PHASE 1, 2 &amp; 3 · VENUES, VENDORS, SERVICES &amp; BOOKINGS</span>
+          <h1 class="page-title">Venues, Vendors &amp; Bookings</h1>
+          <p class="page-subtitle">
+            Manage partner venues, hospitality vendors, service packages, and confirmed event bookings with live search
+            and status filters.
+          </p>
+        </div>
+
+        <div class="module-tabs" style="margin-bottom: 0;">
+          <button
+            type="button"
+            class="tab-btn active"
+            onclick="switchModuleSection('venuesModuleSection', this)"
+          >
+            01. Venues
+          </button>
+          <button type="button" class="tab-btn" onclick="switchModuleSection('vendorsModuleSection', this)">
+            02. Vendors
+          </button>
+          <button type="button" class="tab-btn" onclick="switchModuleSection('servicesModuleSection', this)">
+            03. Services
+          </button>
+          <button type="button" class="tab-btn" onclick="switchModuleSection('bookingsModuleSection', this)">
+            04. Bookings
+          </button>
+        </div>
+      </div>
+
+      <!-- ==================================================================
+           SECTION 1: VENUES
+           ================================================================== -->
+      <section id="venuesModuleSection" class="module-tab-section">
+        <div class="split-workspace">
+          <div class="surface-card gold-accent">
+            <h2 class="form-card-title">Add / Edit Venue</h2>
+            <p class="form-card-subtitle">Register event halls, palaces, and destination lawns.</p>
+
+            <form id="venueForm" onsubmit="addVenue(event)" novalidate>
+              <input type="hidden" id="venueEditId" value="" />
+
+              <div class="form-group">
+                <label class="form-label" for="venueName">Venue Name</label>
+                <input type="text" id="venueName" class="form-control" placeholder="e.g. Grand Ballroom" />
+                <span id="venueNameError" class="error-text"></span>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="venueLocation">Location</label>
+                <input type="text" id="venueLocation" class="form-control" placeholder="e.g. Mumbai, Maharashtra" />
+                <span id="venueLocationError" class="error-text"></span>
+              </div>
+
+              <div class="form-row">
+                <div class="form-group">
+                  <label class="form-label" for="venueCapacity">Capacity (Guests)</label>
+                  <input type="number" id="venueCapacity" class="form-control" placeholder="e.g. 600" min="1" />
+                  <span id="venueCapacityError" class="error-text"></span>
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="venuePrice">Price (₹)</label>
+                  <input type="number" id="venuePrice" class="form-control" placeholder="e.g. 180000" min="1" />
+                  <span id="venuePriceError" class="error-text"></span>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="venueAvailability">Availability</label>
+                <select id="venueAvailability" class="form-control">
+                  <option value="Available">Available</option>
+                  <option value="Booked">Booked</option>
+                </select>
+                <span id="venueAvailabilityError" class="error-text"></span>
+              </div>
+
+              <div class="form-actions">
+                <button type="submit" id="venueSubmitBtn" class="btn btn-primary">Add Venue</button>
+                <button type="reset" class="btn btn-secondary" onclick="clearFormErrors(document.getElementById('venueForm'))">
+                  Clear
+                </button>
+              </div>
+            </form>
+          </div>
+
+          <div>
+            <div class="section-header">
+              <div>
+                <h2 class="section-title">Partner Venues Directory</h2>
+                <p class="section-meta">Search venues by Venue Name or Location</p>
+              </div>
+            </div>
+
+            <div class="toolbar-panel">
+              <div class="toolbar-group">
+                <input
+                  type="search"
+                  id="venueSearchInput"
+                  class="form-control toolbar-input"
+                  placeholder="Search venues by Name or Location..."
+                  oninput="displayVenues()"
+                />
+              </div>
+            </div>
+
+            <div class="table-responsive">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Venue Name</th>
+                    <th>Location</th>
+                    <th class="text-right">Capacity</th>
+                    <th class="text-right">Price</th>
+                    <th>Availability</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="venuesTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================================================================
+           SECTION 2: VENDORS
+           ================================================================== -->
+      <section id="vendorsModuleSection" class="module-tab-section" style="display: none;">
+        <div class="split-workspace">
+          <div class="surface-card gold-accent">
+            <h2 class="form-card-title">Add / Edit Vendor</h2>
+            <p class="form-card-subtitle">Onboard catering, photography, decor, and AV partners.</p>
+
+            <form id="vendorForm" onsubmit="addVendor(event)" novalidate>
+              <input type="hidden" id="vendorEditId" value="" />
+
+              <div class="form-group">
+                <label class="form-label" for="vendorName">Vendor Name</label>
+                <input type="text" id="vendorName" class="form-control" placeholder="e.g. Royal Feast Catering Co." />
+                <span id="vendorNameError" class="error-text"></span>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="vendorCategory">Category</label>
+                <select id="vendorCategory" class="form-control">
+                  <option value="">Select Category</option>
+                  <option value="Catering">Catering</option>
+                  <option value="Photography">Photography</option>
+                  <option value="Decor">Decor</option>
+                  <option value="Sound & Lighting">Sound &amp; Lighting</option>
+                  <option value="Hospitality">Hospitality</option>
+                </select>
+                <span id="vendorCategoryError" class="error-text"></span>
+              </div>
+
+              <div class="form-row">
+                <div class="form-group">
+                  <label class="form-label" for="vendorContact">Contact Number</label>
+                  <input type="tel" id="vendorContact" class="form-control" placeholder="10-digit mobile" />
+                  <span id="vendorContactError" class="error-text"></span>
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="vendorPrice">Package Price (₹)</label>
+                  <input type="number" id="vendorPrice" class="form-control" placeholder="e.g. 145000" min="1" />
+                  <span id="vendorPriceError" class="error-text"></span>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="vendorAvailability">Availability</label>
+                <select id="vendorAvailability" class="form-control">
+                  <option value="Available">Available</option>
+                  <option value="Booked">Booked</option>
+                </select>
+                <span id="vendorAvailabilityError" class="error-text"></span>
+              </div>
+
+              <div class="form-actions">
+                <button type="submit" id="vendorSubmitBtn" class="btn btn-primary">Add Vendor</button>
+                <button type="reset" class="btn btn-secondary" onclick="clearFormErrors(document.getElementById('vendorForm'))">
+                  Clear
+                </button>
+              </div>
+            </form>
+          </div>
+
+          <div>
+            <div class="section-header">
+              <div>
+                <h2 class="section-title">Registered Vendors</h2>
+                <p class="section-meta">Search vendors by Name or Category</p>
+              </div>
+            </div>
+
+            <div class="toolbar-panel">
+              <div class="toolbar-group">
+                <input
+                  type="search"
+                  id="vendorSearchInput"
+                  class="form-control toolbar-input"
+                  placeholder="Search vendors by Name or Category..."
+                  oninput="displayVendors()"
+                />
+              </div>
+            </div>
+
+            <div class="table-responsive">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Vendor Name</th>
+                    <th>Category</th>
+                    <th>Contact</th>
+                    <th class="text-right">Package Price</th>
+                    <th>Availability</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="vendorsTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================================================================
+           SECTION 3: SERVICES
+           ================================================================== -->
+      <section id="servicesModuleSection" class="module-tab-section" style="display: none;">
+        <div class="split-workspace">
+          <div class="surface-card gold-accent">
+            <h2 class="form-card-title">Add / Edit Service</h2>
+            <p class="form-card-subtitle">Define specialized event &amp; wedding service packages.</p>
+
+            <form id="serviceForm" onsubmit="addService(event)" novalidate>
+              <input type="hidden" id="serviceEditId" value="" />
+
+              <div class="form-group">
+                <label class="form-label" for="serviceName">Service Name</label>
+                <input
+                  type="text"
+                  id="serviceName"
+                  class="form-control"
+                  placeholder="e.g. Luxury Floral & Mandap Styling"
+                />
+                <span id="serviceNameError" class="error-text"></span>
+              </div>
+
+              <div class="form-row">
+                <div class="form-group">
+                  <label class="form-label" for="serviceCategory">Category</label>
+                  <select id="serviceCategory" class="form-control">
+                    <option value="">Select Category</option>
+                    <option value="Decoration">Decoration</option>
+                    <option value="Catering">Catering</option>
+                    <option value="Photography">Photography</option>
+                    <option value="AV & Entertainment">AV &amp; Entertainment</option>
+                    <option value="Logistics">Logistics</option>
+                  </select>
+                  <span id="serviceCategoryError" class="error-text"></span>
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="servicePrice">Price (₹)</label>
+                  <input type="number" id="servicePrice" class="form-control" placeholder="e.g. 95000" min="1" />
+                  <span id="servicePriceError" class="error-text"></span>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="serviceDescription">Description</label>
+                <textarea
+                  id="serviceDescription"
+                  class="form-control"
+                  placeholder="Detail deliverables included in this service package..."
+                ></textarea>
+                <span id="serviceDescriptionError" class="error-text"></span>
+              </div>
+
+              <div class="form-actions">
+                <button type="submit" id="serviceSubmitBtn" class="btn btn-primary">Add Service</button>
+                <button type="reset" class="btn btn-secondary" onclick="clearFormErrors(document.getElementById('serviceForm'))">
+                  Clear
+                </button>
+              </div>
+            </form>
+          </div>
+
+          <div>
+            <div class="section-header">
+              <div>
+                <h2 class="section-title">Service Catalog</h2>
+                <p class="section-meta">Search services by Service Name or Category</p>
+              </div>
+            </div>
+
+            <div class="toolbar-panel">
+              <div class="toolbar-group">
+                <input
+                  type="search"
+                  id="serviceSearchInput"
+                  class="form-control toolbar-input"
+                  placeholder="Search services by Service Name or Category..."
+                  oninput="displayServices()"
+                />
+              </div>
+            </div>
+
+            <div class="table-responsive">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Service Name</th>
+                    <th>Category</th>
+                    <th class="text-right">Price</th>
+                    <th>Description</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="servicesTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================================================================
+           SECTION 4: BOOKINGS
+           ================================================================== -->
+      <section id="bookingsModuleSection" class="module-tab-section" style="display: none;">
+        <div class="split-workspace">
+          <div class="surface-card gold-accent">
+            <h2 class="form-card-title">Create / Edit Booking</h2>
+            <p class="form-card-subtitle">Link an Event or Wedding with a Vendor or Service package.</p>
+
+            <form id="bookingForm" onsubmit="addBooking(event)" novalidate>
+              <input type="hidden" id="bookingEditId" value="" />
+
+              <div class="form-group">
+                <label class="form-label" for="bookingEvent">Event / Wedding</label>
+                <select id="bookingEvent" class="form-control dynamic-event-wedding-select">
+                  <option value="">Select Event or Wedding</option>
+                </select>
+                <span id="bookingEventError" class="error-text"></span>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="bookingVendorService">Vendor / Service</label>
+                <select id="bookingVendorService" class="form-control dynamic-vendor-service-select">
+                  <option value="">Select Vendor or Service</option>
+                </select>
+                <span id="bookingVendorServiceError" class="error-text"></span>
+              </div>
+
+              <div class="form-row">
+                <div class="form-group">
+                  <label class="form-label" for="bookingDate">Booking Date</label>
+                  <input type="date" id="bookingDate" class="form-control" />
+                  <span id="bookingDateError" class="error-text"></span>
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="bookingAmount">Amount (₹)</label>
+                  <input type="number" id="bookingAmount" class="form-control" placeholder="e.g. 110000" min="1" />
+                  <span id="bookingAmountError" class="error-text"></span>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="bookingStatus">Booking Status</label>
+                <select id="bookingStatus" class="form-control">
+                  <option value="Confirmed">Confirmed</option>
+                  <option value="Pending">Pending</option>
+                  <option value="Declined">Cancelled / Declined</option>
+                </select>
+                <span id="bookingStatusError" class="error-text"></span>
+              </div>
+
+              <div class="form-actions">
+                <button type="submit" id="bookingSubmitBtn" class="btn btn-primary">Create Booking</button>
+                <button type="reset" class="btn btn-secondary" onclick="clearFormErrors(document.getElementById('bookingForm'))">
+                  Clear
+                </button>
+              </div>
+            </form>
+          </div>
+
+          <div>
+            <div class="section-header">
+              <div>
+                <h2 class="section-title">Vendor &amp; Service Bookings</h2>
+                <p class="section-meta">Filter bookings by confirmation status</p>
+              </div>
+            </div>
+
+            <div class="toolbar-panel">
+              <div class="toolbar-group">
+                <select id="bookingStatusFilter" class="form-control toolbar-select" onchange="displayBookings()">
+                  <option value="">All Booking Statuses</option>
+                  <option value="Confirmed">Confirmed</option>
+                  <option value="Pending">Pending</option>
+                  <option value="Declined">Declined</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="table-responsive">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Event / Wedding</th>
+                    <th>Vendor / Service</th>
+                    <th>Booking Date</th>
+                    <th class="text-right">Amount</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="bookingsTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- SIGN IN / SIGN UP MODAL -->
+    <div id="authModalBackdrop" class="modal-backdrop" role="dialog" aria-modal="true">
+      <div class="modal-box">
+        <div class="modal-header">
+          <h2 class="modal-title">Account Access</h2>
+          <button type="button" class="modal-close" onclick="closeAuthModal()" aria-label="Close">&times;</button>
+        </div>
+        <div class="module-tabs" style="width: 100%; justify-content: center;">
+          <button type="button" id="tabSignInBtn" class="tab-btn active" onclick="switchAuthTab('signin')">Sign In</button>
+          <button type="button" id="tabSignUpBtn" class="tab-btn" onclick="switchAuthTab('signup')">Sign Up</button>
+        </div>
+        <form id="signInForm" onsubmit="loginUser(event)" novalidate>
+          <div class="form-group">
+            <label class="form-label" for="loginEmail">Email Address</label>
+            <input type="email" id="loginEmail" class="form-control" value="planner@eventaura.in" />
+            <span id="loginEmailError" class="error-text"></span>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="loginPassword">Password</label>
+            <input type="password" id="loginPassword" class="form-control" value="password123" />
+            <span id="loginPasswordError" class="error-text"></span>
+          </div>
+          <div class="form-actions">
+            <button type="submit" class="btn btn-primary" style="width: 100%;">Sign In to Session</button>
+          </div>
+        </form>
+        <form id="signUpForm" onsubmit="registerUser(event)" style="display: none;" novalidate>
+          <div class="form-group">
+            <label class="form-label" for="regFullName">Full Name</label>
+            <input type="text" id="regFullName" class="form-control" />
+            <span id="regFullNameError" class="error-text"></span>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="regEmail">Email Address</label>
+            <input type="email" id="regEmail" class="form-control" />
+            <span id="regEmailError" class="error-text"></span>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label" for="regPassword">Password</label>
+              <input type="password" id="regPassword" class="form-control" />
+              <span id="regPasswordError" class="error-text"></span>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="regConfirmPassword">Confirm Password</label>
+              <input type="password" id="regConfirmPassword" class="form-control" />
+              <span id="regConfirmPasswordError" class="error-text"></span>
+            </div>
+          </div>
+          <div class="form-actions">
+            <button type="submit" class="btn btn-primary" style="width: 100%;">Create Account &amp; Sign In</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- FOOTER -->
+    <footer class="site-footer">
+      <div class="footer-inner">
+        <div><strong>✦ EVENTAURA</strong> · Event &amp; Wedding Management System</div>
+        <div>Built with Pure HTML5, CSS3 &amp; Vanilla JavaScript</div>
+      </div>
+    </footer>
+
+    <script src="assets/app.js"></script>
+  </body>
+</html>

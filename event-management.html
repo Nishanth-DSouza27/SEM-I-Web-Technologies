@@ -1,0 +1,561 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Events, Tasks &amp; Expenses – EventAura</title>
+    <meta
+      name="description"
+      content="Create and manage events, tasks, and expenses with full client-side validation, CRUD, search, filtering, and sorting."
+    />
+    <link rel="stylesheet" href="assets/style.css" />
+  </head>
+  <body>
+    <!-- TOP NAVIGATION BAR -->
+    <header class="top-navbar">
+      <a href="index.html" class="brand-wordmark">✦ EVENT<span>AURA</span></a>
+
+      <nav class="nav-links" aria-label="Main Navigation">
+        <a href="index.html" class="nav-link">Home</a>
+        <a href="event-management.html" class="nav-link active">Events</a>
+        <a href="wedding-management.html" class="nav-link">Weddings</a>
+        <a href="dashboard.html" class="nav-link">Dashboard</a>
+        <a href="services.html" class="nav-link">Services</a>
+        <a href="reports.html" class="nav-link">Reports</a>
+        <a href="admin/index.html" class="nav-link">Admin</a>
+      </nav>
+
+      <div class="nav-actions">
+        <span id="navUserWelcome" class="user-welcome" style="display: none;"></span>
+        <button type="button" id="navAuthBtn" class="btn btn-primary btn-sm" onclick="handleAuthButtonClick()">
+          Sign In
+        </button>
+      </div>
+    </header>
+
+    <!-- MAIN WORKSPACE -->
+    <main class="main-container">
+      <!-- PHASE 2: HTTP SIMULATION LOG -->
+      <div class="http-simulation-banner">
+        <div>
+          <strong>Phase 2 Client-Server Flow:</strong>
+          <span id="httpSimulationLog">Ready for GET/POST operations...</span>
+        </div>
+        <div class="meta-inline">
+          Total Events Budget: <strong id="statEventBudget" class="tabular-nums">₹0</strong> · Total Expenses:
+          <strong id="statExpensesTotal" class="tabular-nums">₹0</strong>
+        </div>
+      </div>
+
+      <!-- PAGE HEADER -->
+      <div class="page-header">
+        <div>
+          <span class="page-kicker">PHASE 1, 2 &amp; 3 · EVENT, TASK &amp; EXPENSE MODULES</span>
+          <h1 class="page-title">Event Management</h1>
+          <p class="page-subtitle">
+            Create events, assign operational tasks, and track expenses with client-side validation, persistent
+            localStorage CRUD, live search, multi-criteria filtering, and dynamic sorting.
+          </p>
+        </div>
+
+        <!-- MODULE SWITCHER TABS -->
+        <div class="module-tabs" style="margin-bottom: 0;">
+          <button
+            type="button"
+            class="tab-btn active"
+            onclick="switchModuleSection('eventsModuleSection', this)"
+          >
+            01. Events
+          </button>
+          <button type="button" class="tab-btn" onclick="switchModuleSection('tasksModuleSection', this)">
+            02. Tasks Checklist
+          </button>
+          <button type="button" class="tab-btn" onclick="switchModuleSection('expensesModuleSection', this)">
+            03. Expense Ledger
+          </button>
+        </div>
+      </div>
+
+      <!-- ==================================================================
+           SECTION 1: CREATE & MANAGE EVENTS
+           ================================================================== -->
+      <section id="eventsModuleSection" class="module-tab-section">
+        <div class="split-workspace">
+          <!-- EVENT FORM (Phase 1 Requirement 3) -->
+          <div class="surface-card gold-accent">
+            <h2 class="form-card-title">Create / Edit Event</h2>
+            <p class="form-card-subtitle">All fields are validated via JavaScript before storing in localStorage.</p>
+
+            <form id="eventForm" onsubmit="addEvent(event)" novalidate>
+              <input type="hidden" id="eventEditId" value="" />
+
+              <div class="form-group">
+                <label class="form-label" for="eventName">Event Name</label>
+                <input
+                  type="text"
+                  id="eventName"
+                  class="form-control"
+                  placeholder="e.g. Annual Gala Night"
+                />
+                <span id="eventNameError" class="error-text"></span>
+              </div>
+
+              <div class="form-row">
+                <div class="form-group">
+                  <label class="form-label" for="eventDate">Event Date</label>
+                  <input type="date" id="eventDate" class="form-control" />
+                  <span id="eventDateError" class="error-text"></span>
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="eventType">Event Type</label>
+                  <select id="eventType" class="form-control">
+                    <option value="">Select Type</option>
+                    <option value="Corporate">Corporate</option>
+                    <option value="Conference">Conference</option>
+                    <option value="Cultural">Cultural</option>
+                    <option value="Product Launch">Product Launch</option>
+                    <option value="Award Night">Award Night</option>
+                  </select>
+                  <span id="eventTypeError" class="error-text"></span>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="eventVenue">Venue</label>
+                <select id="eventVenue" class="form-control dynamic-venue-select">
+                  <option value="">Select Venue</option>
+                </select>
+                <span id="eventVenueError" class="error-text"></span>
+              </div>
+
+              <div class="form-row">
+                <div class="form-group">
+                  <label class="form-label" for="eventGuests">Number of Guests</label>
+                  <input
+                    type="number"
+                    id="eventGuests"
+                    class="form-control"
+                    placeholder="e.g. 350"
+                    min="1"
+                  />
+                  <span id="eventGuestsError" class="error-text"></span>
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="eventBudget">Budget (₹)</label>
+                  <input
+                    type="number"
+                    id="eventBudget"
+                    class="form-control"
+                    placeholder="e.g. 450000"
+                    min="1"
+                  />
+                  <span id="eventBudgetError" class="error-text"></span>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="eventDescription">Event Description</label>
+                <textarea
+                  id="eventDescription"
+                  class="form-control"
+                  placeholder="Describe schedule, theme, and key highlights..."
+                ></textarea>
+                <span id="eventDescriptionError" class="error-text"></span>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="organizerName">Organizer Name</label>
+                <input
+                  type="text"
+                  id="organizerName"
+                  class="form-control"
+                  placeholder="e.g. Aarav Mehta"
+                />
+                <span id="organizerNameError" class="error-text"></span>
+              </div>
+
+              <div class="form-row">
+                <div class="form-group">
+                  <label class="form-label" for="organizerEmail">Organizer Email</label>
+                  <input
+                    type="email"
+                    id="organizerEmail"
+                    class="form-control"
+                    placeholder="organizer@eventaura.in"
+                  />
+                  <span id="organizerEmailError" class="error-text"></span>
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="organizerContact">Contact Number</label>
+                  <input
+                    type="tel"
+                    id="organizerContact"
+                    class="form-control"
+                    placeholder="10-digit mobile"
+                  />
+                  <span id="organizerContactError" class="error-text"></span>
+                </div>
+              </div>
+
+              <div class="form-actions">
+                <button type="submit" id="eventSubmitBtn" class="btn btn-primary">Add Event</button>
+                <button type="button" class="btn btn-secondary" onclick="clearEventForm()">
+                  Clear Form
+                </button>
+              </div>
+            </form>
+          </div>
+
+          <!-- DYNAMIC EVENTS TABLE + SEARCH / FILTER / SORT -->
+          <div>
+            <div class="section-header">
+              <div>
+                <h2 class="section-title">Scheduled Events Directory</h2>
+                <p id="eventCountSummary" class="section-meta">Loading events...</p>
+              </div>
+            </div>
+
+            <form class="event-search-form" role="search" method="get" action="event-management.html">
+              <input
+                type="search"
+                id="eventSearchInput"
+                name="q"
+                class="form-control event-search-input"
+                placeholder="Search events by name, type, or venue"
+                aria-label="Search events by name, type, or venue"
+              />
+              <button type="submit" class="btn btn-primary event-search-button">Search Events</button>
+            </form>
+
+            <div class="event-type-filter">
+              <label class="form-label" for="eventTypeFilter">Filter event details by type</label>
+              <select id="eventTypeFilter" class="form-control" onchange="displayEvents()">
+                <option value="">All event types</option>
+              </select>
+            </div>
+
+            <!-- EVENTS TABLE -->
+            <div class="table-responsive">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Event Name</th>
+                    <th>Date</th>
+                    <th>Venue</th>
+                    <th class="text-right">Guests</th>
+                    <th class="text-right">Budget</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="eventsTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================================================================
+           SECTION 2: TASKS MANAGEMENT (Phase 1 Form + Phase 3 Filter/Sort)
+           ================================================================== -->
+      <section id="tasksModuleSection" class="module-tab-section" style="display: none;">
+        <div class="split-workspace">
+          <!-- TASK FORM -->
+          <div class="surface-card gold-accent">
+            <h2 class="form-card-title">Add Operational Task</h2>
+            <p class="form-card-subtitle">Assign tasks to events or weddings and manage priority &amp; completion.</p>
+
+            <form id="taskForm" onsubmit="addTask(event)" novalidate>
+              <input type="hidden" id="taskEditId" value="" />
+
+              <div class="form-group">
+                <label class="form-label" for="taskName">Task Name</label>
+                <input
+                  type="text"
+                  id="taskName"
+                  class="form-control"
+                  placeholder="e.g. Finalize stage lighting plot"
+                />
+                <span id="taskNameError" class="error-text"></span>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="taskEvent">Event / Wedding</label>
+                <select id="taskEvent" class="form-control dynamic-event-wedding-select">
+                  <option value="">Select Event or Wedding</option>
+                </select>
+                <span id="taskEventError" class="error-text"></span>
+              </div>
+
+              <div class="form-row">
+                <div class="form-group">
+                  <label class="form-label" for="taskPriority">Priority</label>
+                  <select id="taskPriority" class="form-control">
+                    <option value="">Select Priority</option>
+                    <option value="High">High</option>
+                    <option value="Medium">Medium</option>
+                    <option value="Low">Low</option>
+                  </select>
+                  <span id="taskPriorityError" class="error-text"></span>
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="taskDueDate">Due Date</label>
+                  <input type="date" id="taskDueDate" class="form-control" />
+                  <span id="taskDueDateError" class="error-text"></span>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="taskStatus">Status</label>
+                <select id="taskStatus" class="form-control">
+                  <option value="Pending">Pending</option>
+                  <option value="Completed">Completed</option>
+                </select>
+                <span id="taskStatusError" class="error-text"></span>
+              </div>
+
+              <div class="form-actions">
+                <button type="submit" id="taskSubmitBtn" class="btn btn-primary">Add Task</button>
+                <button type="reset" class="btn btn-secondary" onclick="clearFormErrors(document.getElementById('taskForm'))">
+                  Clear
+                </button>
+              </div>
+            </form>
+          </div>
+
+          <!-- TASKS TABLE + FILTER & SORT -->
+          <div>
+            <div class="section-header">
+              <div>
+                <h2 class="section-title">Tasks &amp; Milestones</h2>
+                <p class="section-meta">Filter and sort tasks by Priority, Due Date, and Status</p>
+              </div>
+            </div>
+
+            <div class="toolbar-panel">
+              <div class="toolbar-group">
+                <select id="taskPriorityFilter" class="form-control toolbar-select" onchange="displayTasks()">
+                  <option value="">All Priorities</option>
+                  <option value="High">High Priority</option>
+                  <option value="Medium">Medium Priority</option>
+                  <option value="Low">Low Priority</option>
+                </select>
+
+                <select id="taskStatusFilter" class="form-control toolbar-select" onchange="displayTasks()">
+                  <option value="">All Statuses</option>
+                  <option value="Pending">Pending</option>
+                  <option value="Completed">Completed</option>
+                </select>
+
+                <select id="taskSortSelect" class="form-control toolbar-select" onchange="displayTasks()">
+                  <option value="">Sort Tasks By...</option>
+                  <option value="priority">Sort: Priority (High to Low)</option>
+                  <option value="dueDate">Sort: Due Date</option>
+                  <option value="status">Sort: Status</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="table-responsive">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Task Name</th>
+                    <th>Event / Wedding</th>
+                    <th>Priority</th>
+                    <th>Due Date</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="tasksTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================================================================
+           SECTION 3: EXPENSES LEDGER (Phase 1 Form + Phase 4 Budget Impact)
+           ================================================================== -->
+      <section id="expensesModuleSection" class="module-tab-section" style="display: none;">
+        <div class="split-workspace">
+          <!-- EXPENSE FORM -->
+          <div class="surface-card gold-accent">
+            <h2 class="form-card-title">Log Event / Wedding Expense</h2>
+            <p class="form-card-subtitle">Expenses automatically deduct from the Remaining Budget on the Dashboard.</p>
+
+            <form id="expenseForm" onsubmit="addExpense(event)" novalidate>
+              <input type="hidden" id="expenseEditId" value="" />
+
+              <div class="form-group">
+                <label class="form-label" for="expenseEvent">Event / Wedding</label>
+                <select id="expenseEvent" class="form-control dynamic-event-wedding-select">
+                  <option value="">Select Event or Wedding</option>
+                </select>
+                <span id="expenseEventError" class="error-text"></span>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="expenseCategory">Expense Category</label>
+                <select id="expenseCategory" class="form-control">
+                  <option value="">Select Category</option>
+                  <option value="Venue Advance">Venue Advance</option>
+                  <option value="Catering Deposit">Catering Deposit</option>
+                  <option value="Palace Decor & Florals">Palace Decor &amp; Florals</option>
+                  <option value="AV & LED Wall Setup">AV &amp; LED Wall Setup</option>
+                  <option value="Photography & Cinema">Photography &amp; Cinema</option>
+                  <option value="Hospitality & Logistics">Hospitality &amp; Logistics</option>
+                </select>
+                <span id="expenseCategoryError" class="error-text"></span>
+              </div>
+
+              <div class="form-row">
+                <div class="form-group">
+                  <label class="form-label" for="expenseAmount">Amount (₹)</label>
+                  <input
+                    type="number"
+                    id="expenseAmount"
+                    class="form-control"
+                    placeholder="e.g. 145000"
+                    min="1"
+                  />
+                  <span id="expenseAmountError" class="error-text"></span>
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="expenseDate">Expense Date</label>
+                  <input type="date" id="expenseDate" class="form-control" />
+                  <span id="expenseDateError" class="error-text"></span>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="expenseDescription">Description</label>
+                <textarea
+                  id="expenseDescription"
+                  class="form-control"
+                  placeholder="Enter invoice or payment notes..."
+                ></textarea>
+                <span id="expenseDescriptionError" class="error-text"></span>
+              </div>
+
+              <div class="form-actions">
+                <button type="submit" id="expenseSubmitBtn" class="btn btn-primary">Add Expense</button>
+                <button type="reset" class="btn btn-secondary" onclick="clearFormErrors(document.getElementById('expenseForm'))">
+                  Clear
+                </button>
+              </div>
+            </form>
+          </div>
+
+          <!-- EXPENSES TABLE -->
+          <div>
+            <div class="section-header">
+              <div>
+                <h2 class="section-title">Recorded Expenses Ledger</h2>
+                <p class="section-meta">Persistent financial records stored in localStorage</p>
+              </div>
+            </div>
+
+            <div class="table-responsive">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Event / Wedding</th>
+                    <th>Category</th>
+                    <th class="text-right">Amount</th>
+                    <th>Date</th>
+                    <th>Description</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="expensesTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- RECORD DETAILS MODAL -->
+    <div id="detailModalBackdrop" class="modal-backdrop" role="dialog" aria-modal="true">
+      <div class="modal-box">
+        <div class="modal-header">
+          <h2 id="detailModalTitle" class="modal-title">Event Details</h2>
+          <button type="button" class="modal-close" onclick="closeDetailModal()" aria-label="Close">&times;</button>
+        </div>
+        <div id="detailModalContent"></div>
+        <div class="form-actions">
+          <button type="button" class="btn btn-secondary" style="width: 100%;" onclick="closeDetailModal()">
+            Close Details
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- SIGN IN / SIGN UP MODAL -->
+    <div id="authModalBackdrop" class="modal-backdrop" role="dialog" aria-modal="true">
+      <div class="modal-box">
+        <div class="modal-header">
+          <h2 class="modal-title">Account Access</h2>
+          <button type="button" class="modal-close" onclick="closeAuthModal()" aria-label="Close">&times;</button>
+        </div>
+        <div class="module-tabs" style="width: 100%; justify-content: center;">
+          <button type="button" id="tabSignInBtn" class="tab-btn active" onclick="switchAuthTab('signin')">Sign In</button>
+          <button type="button" id="tabSignUpBtn" class="tab-btn" onclick="switchAuthTab('signup')">Sign Up</button>
+        </div>
+        <form id="signInForm" onsubmit="loginUser(event)" novalidate>
+          <div class="form-group">
+            <label class="form-label" for="loginEmail">Email Address</label>
+            <input type="email" id="loginEmail" class="form-control" value="planner@eventaura.in" />
+            <span id="loginEmailError" class="error-text"></span>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="loginPassword">Password</label>
+            <input type="password" id="loginPassword" class="form-control" value="password123" />
+            <span id="loginPasswordError" class="error-text"></span>
+          </div>
+          <div class="form-actions">
+            <button type="submit" class="btn btn-primary" style="width: 100%;">Sign In to Session</button>
+          </div>
+        </form>
+        <form id="signUpForm" onsubmit="registerUser(event)" style="display: none;" novalidate>
+          <div class="form-group">
+            <label class="form-label" for="regFullName">Full Name</label>
+            <input type="text" id="regFullName" class="form-control" />
+            <span id="regFullNameError" class="error-text"></span>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="regEmail">Email Address</label>
+            <input type="email" id="regEmail" class="form-control" />
+            <span id="regEmailError" class="error-text"></span>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label" for="regPassword">Password</label>
+              <input type="password" id="regPassword" class="form-control" />
+              <span id="regPasswordError" class="error-text"></span>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="regConfirmPassword">Confirm Password</label>
+              <input type="password" id="regConfirmPassword" class="form-control" />
+              <span id="regConfirmPasswordError" class="error-text"></span>
+            </div>
+          </div>
+          <div class="form-actions">
+            <button type="submit" class="btn btn-primary" style="width: 100%;">Create Account &amp; Sign In</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- FOOTER -->
+    <footer class="site-footer">
+      <div class="footer-inner">
+        <div><strong>✦ EVENTAURA</strong> · Event &amp; Wedding Management System</div>
+        <div>Built with Pure HTML5, CSS3 &amp; Vanilla JavaScript</div>
+      </div>
+    </footer>
+
+    <script src="assets/app.js"></script>
+  </body>
+</html>

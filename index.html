@@ -1,0 +1,284 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EventAura – Event and Wedding Management System</title>
+  <meta name="description"
+    content="Complete academic Web Technology project built with pure HTML5, CSS3, and Vanilla JavaScript demonstrating all 4 WT phases (Input, Request/Response Simulation, Storage/CRUD, Processing/Reports)." />
+  <meta property="og:title" content="EventAura – Event and Wedding Management System" />
+  <meta property="og:description"
+    content="Complete academic Web Technology project built with pure HTML5, CSS3, and Vanilla JavaScript demonstrating all 4 WT phases (Input, Request/Response Simulation, Storage/CRUD, Processing/Reports)." />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="stylesheet" href="assets/style.css" />
+</head>
+
+<body>
+  <!-- TOP NAVIGATION BAR (3-Zone Contract) -->
+  <header class="top-navbar">
+    <a href="index.html" class="brand-wordmark">✦ EVENT<span>AURA</span></a>
+
+    <nav class="nav-links" aria-label="Main Navigation">
+      <a href="index.html" class="nav-link active">Home</a>
+      <a href="event-management.html" class="nav-link">Events</a>
+      <a href="wedding-management.html" class="nav-link">Weddings</a>
+      <a href="dashboard.html" class="nav-link">Dashboard</a>
+      <a href="services.html" class="nav-link">Services</a>
+      <a href="reports.html" class="nav-link">Reports</a>
+      <a href="admin/index.html" class="nav-link">Admin</a>
+    </nav>
+
+    <div class="nav-actions">
+      <span id="navUserWelcome" class="user-welcome" style="display: none;"></span>
+      <button type="button" id="navAuthBtn" class="btn btn-primary btn-sm" onclick="handleAuthButtonClick()">
+        Sign In
+      </button>
+    </div>
+  </header>
+
+  <!-- MAIN WORKSPACE -->
+  <main class="main-container">
+    <!-- PHASE 3 ADMINISTRATOR QUICK BANNER (Session-Gated) -->
+    <section id="adminHomeBanner" class="surface-card gold-accent"
+      style="display: none; margin-bottom: 2rem; padding: 1.25rem 1.75rem;">
+      <div style="display: flex; justify-content: space-between; align-items: center; gap: 1.5rem; flex-wrap: wrap;">
+        <div>
+          <span class="hero-tagline" style="font-size: 0.72rem; letter-spacing: 0.12em;">✦ ADMINISTRATOR WORKSPACE
+            ACTIVE</span>
+          <h2 style="font-size: 1.35rem; margin: 0.2rem 0; font-family: var(--font-display);">EventAura Control Room
+            Access</h2>
+          <p class="section-meta" style="margin: 0;">
+            Signed in as <strong id="adminHomeUserIdentity">Administrator</strong>. Full permissions to manage
+            registered accounts, operations, and records.
+          </p>
+        </div>
+        <div style="display: flex; gap: 0.75rem; align-items: center;">
+          <a href="admin/index.html" class="btn btn-primary btn-sm">
+            Launch Admin Studio <span aria-hidden="true">→</span>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- HERO BANNER -->
+    <section class="hero-banner">
+      <div>
+        <span class="hero-tagline">EVENT &amp; WEDDING MANAGEMENT</span>
+        <h1 class="hero-heading">Plan. Manage. <span>Celebrate.</span></h1>
+        <p class="hero-description">
+          EventAura is a comprehensive academic Web Technology platform engineered with pure HTML5, CSS3, and Vanilla
+          JavaScript. Experience the complete data lifecycle from validated form input to persistent localStorage
+          state, real-time filtering, budget aggregation, and printable executive reports.
+        </p>
+        <div class="hero-actions">
+          <a href="event-management.html" class="btn btn-primary">Manage Events &amp; Tasks</a>
+          <a href="wedding-management.html" class="btn btn-secondary">Plan Weddings &amp; Guests</a>
+          <a href="dashboard.html" class="btn btn-secondary">Open Live Dashboard</a>
+        </div>
+      </div>
+
+      <!-- COMPLETE WEB TECHNOLOGY FLOW PIPELINE -->
+      <div class="flow-pipeline-box">
+        <div class="flow-pipeline-title">Complete Web Technology Architecture Flow</div>
+        <div class="flow-steps-list">
+          <div class="flow-step-item">
+            <strong>Phase 1 · CLO1</strong>
+            <span>HTML5 Forms &amp; JS Validation</span>
+          </div>
+          <div class="flow-step-item">
+            <strong>Phase 2 · CLO2</strong>
+            <span>Simulated GET/POST &amp; DOM Update</span>
+          </div>
+          <div class="flow-step-item">
+            <strong>Phase 3 · CLO3</strong>
+            <span>localStorage CRUD, Search &amp; Sort</span>
+          </div>
+          <div class="flow-step-item">
+            <strong>Phase 4 · CLO3</strong>
+            <span>Budget Math, Dashboard &amp; Reports</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- LIVE OVERVIEW STATISTICS -->
+    <section class="section-block">
+      <div class="section-header">
+        <div>
+          <h2 class="section-title">Live System Overview</h2>
+          <p class="section-meta">Real-time statistics retrieved dynamically from localStorage (`eventAuraDB`)</p>
+        </div>
+        <a href="reports.html" class="btn btn-secondary btn-sm">Generate Full Report</a>
+      </div>
+
+      <div class="grid-4">
+        <div class="stat-card">
+          <span class="stat-label">Active Events</span>
+          <span class="stat-value" id="statTotalEvents">0</span>
+          <span class="stat-subtext">Corporate, Cultural &amp; Conferences</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-label">Scheduled Weddings</span>
+          <span class="stat-value" id="statTotalWeddings">0</span>
+          <span class="stat-subtext">Royal, Destination &amp; Traditional</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-label">Registered Guests</span>
+          <span class="stat-value" id="statTotalGuests">0</span>
+          <span class="stat-subtext">Tracked with live RSVP status</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-label">Combined Allocated Budget</span>
+          <span class="stat-value" id="statCombinedBudget">₹0</span>
+          <span class="stat-subtext">Remaining: <strong id="statRemainingBudget">₹0</strong></span>
+        </div>
+      </div>
+    </section>
+
+    <section class="section-block" aria-labelledby="phase3StateTitle">
+      <div class="section-header">
+        <div>
+          <h2 id="phase3StateTitle" class="section-title">Phase 3 · Data Handling &amp; State</h2>
+          <p id="phase3StorageStatus" class="section-meta" aria-live="polite">Reading saved browser data...</p>
+        </div>
+        <p id="phase3SessionStatus" class="section-meta" aria-live="polite">Checking session...</p>
+      </div>
+      <div class="table-responsive">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Stored Collection</th>
+              <th>Records</th>
+              <th>Where It Is Used</th>
+            </tr>
+          </thead>
+          <tbody id="phase3CollectionsBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- MODULES DIRECTORY -->
+    <section class="section-block">
+      <div class="section-header">
+        <div>
+          <h2 class="section-title">Core Application Modules</h2>
+          <p class="section-meta">Navigate directly to any of the 9 data-oriented use cases</p>
+        </div>
+      </div>
+
+      <div class="grid-3">
+        <article class="surface-card gold-accent">
+          <h3 class="form-card-title">Events, Tasks &amp; Expenses</h3>
+          <p class="form-card-subtitle">Create corporate &amp; cultural events, assign priority tasks, and log expenses.
+          </p>
+          <p class="meta-inline" style="margin-bottom: 1.25rem;">
+            Includes Search, Multi-Filter (Type, Date, Budget), and Sorting (Name, Date, Budget, Guests).
+          </p>
+          <a href="event-management.html" class="btn btn-primary btn-sm">Open Event Management</a>
+        </article>
+
+        <article class="surface-card">
+          <h3 class="form-card-title">Weddings &amp; Guest RSVPs</h3>
+          <p class="form-card-subtitle">Manage wedding ceremonies, bride &amp; groom profiles, and guest RSVP lists.</p>
+          <p class="meta-inline" style="margin-bottom: 1.25rem;">
+            Includes Wedding Type/Budget filters, Guest search by Name/Email, and RSVP status breakdown.
+          </p>
+          <a href="wedding-management.html" class="btn btn-secondary btn-sm">Open Wedding Management</a>
+        </article>
+
+        <article class="surface-card">
+          <h3 class="form-card-title">Venues, Vendors &amp; Bookings</h3>
+          <p class="form-card-subtitle">Maintain partner venues, vendor directory, service packages, and bookings.</p>
+          <p class="meta-inline" style="margin-bottom: 1.25rem;">
+            Includes capacity &amp; availability tracking, service pricing, and booking confirmation state.
+          </p>
+          <a href="services.html" class="btn btn-secondary btn-sm">Open Services &amp; Bookings</a>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <!-- SIGN IN / SIGN UP MODAL (Phase 2 & 3 Session Management) -->
+  <div id="authModalBackdrop" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="authModalTitle">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h2 id="authModalTitle" class="modal-title">Account Access</h2>
+        <button type="button" class="modal-close" onclick="closeAuthModal()" aria-label="Close">&times;</button>
+      </div>
+
+      <div class="module-tabs" style="width: 100%; justify-content: center;">
+        <button type="button" id="tabSignInBtn" class="tab-btn active" onclick="switchAuthTab('signin')">Sign
+          In</button>
+        <button type="button" id="tabSignUpBtn" class="tab-btn" onclick="switchAuthTab('signup')">Sign Up</button>
+      </div>
+
+      <!-- SIGN IN FORM -->
+      <form id="signInForm" onsubmit="loginUser(event)" novalidate method="post">
+        <div class="form-group">
+          <label class="form-label" for="loginEmail">Email Address</label>
+          <input type="email" id="loginEmail" class="form-control" placeholder="admin@gmail.com"
+            value="admin@gmail.com" />
+          <span id="loginEmailError" class="error-text"></span>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="loginPassword">Password</label>
+          <input type="password" id="loginPassword" class="form-control" placeholder="Enter password"
+            value="admin123" />
+          <span id="loginPasswordError" class="error-text"></span>
+        </div>
+        <p class="meta-inline" style="margin-bottom: 1rem;">
+          Admin demo: <code>admin@gmail.com</code> / <code>admin123</code>. This browser-only demo is not suitable for
+          production authentication.
+        </p>
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary" style="width: 100%;">Sign In to Session</button>
+        </div>
+      </form>
+
+      <!-- SIGN UP FORM -->
+      <form id="signUpForm" onsubmit="registerUser(event)" style="display: none;" novalidate>
+        <div class="form-group">
+          <label class="form-label" for="regFullName">Full Name</label>
+          <input type="text" id="regFullName" class="form-control" placeholder="e.g. Ananya Sharma" />
+          <span id="regFullNameError" class="error-text"></span>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="regEmail">Email Address</label>
+          <input type="email" id="regEmail" class="form-control" placeholder="name@example.com" />
+          <span id="regEmailError" class="error-text"></span>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label" for="regPassword">Password (Min 6 chars)</label>
+            <input type="password" id="regPassword" class="form-control" placeholder="******" />
+            <span id="regPasswordError" class="error-text"></span>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="regConfirmPassword">Confirm Password</label>
+            <input type="password" id="regConfirmPassword" class="form-control" placeholder="******" />
+            <span id="regConfirmPasswordError" class="error-text"></span>
+          </div>
+        </div>
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary" style="width: 100%;">Create Account &amp; Sign In</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- FOOTER -->
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div>
+        <strong>✦ EVENTAURA</strong> · Event &amp; Wedding Management System ("Plan. Manage. Celebrate.")
+      </div>
+
+    </div>
+  </footer>
+
+  <script src="assets/app.js"></script>
+</body>
+
+</html>

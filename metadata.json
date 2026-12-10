@@ -1,0 +1,6 @@
+{
+  "name": "EventAura – Event and Wedding Management System",
+  "description": "Complete academic Web Technology project built with pure HTML5, CSS3, and Vanilla JavaScript demonstrating all 4 WT phases (Input, Request/Response Simulation, Storage/CRUD, Processing/Reports).",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

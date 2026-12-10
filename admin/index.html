@@ -1,0 +1,373 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="EventAura administration dashboard for managing events, weddings, accounts, and bookings." />
+    <title>Admin Control Room | EventAura</title>
+    <link rel="stylesheet" href="../assets/style.css" />
+    <link rel="stylesheet" href="admin.css" />
+  </head>
+  <body>
+    <header id="adminTopNav" class="top-navbar">
+      <a href="../index.html" class="brand-wordmark">✦ EVENT<span>AURA</span></a>
+      <nav class="nav-links" aria-label="Admin navigation">
+        <a href="../index.html" class="nav-link">Main site</a>
+        <a href="../event-management.html" class="nav-link">Events</a>
+        <a href="../wedding-management.html" class="nav-link">Weddings</a>
+        <a href="../dashboard.html" class="nav-link">Dashboard</a>
+        <a href="../services.html" class="nav-link">Services</a>
+        <a href="../reports.html" class="nav-link">Reports</a>
+      </nav>
+      <div class="nav-actions">
+        <span id="navUserWelcome" class="user-welcome" style="display: none;"></span>
+        <button type="button" id="navAuthBtn" class="btn btn-primary btn-sm" onclick="handleAuthButtonClick()">
+          Sign In
+        </button>
+      </div>
+    </header>
+
+    <main class="main-container admin-page">
+      <section id="adminLoginCard" class="admin-login-layout" aria-labelledby="adminLoginTitle">
+        <div class="admin-login-intro">
+          <span class="admin-kicker">EVENTAURA · ADMINISTRATION</span>
+          <h1 class="admin-login-title">Your events,<br /><span>beautifully in control.</span></h1>
+          <p class="admin-login-copy">
+            A private workspace for your event operations. Review your portfolio, check bookings, and keep your team
+            moving from one calm, focused dashboard.
+          </p>
+          <div class="admin-login-assurance">
+            <span class="admin-live-dot" aria-hidden="true"></span>
+            <span>Protected with automatic 2-minute inactivity sign-out</span>
+          </div>
+        </div>
+
+        <div class="admin-login-card">
+          <div class="admin-login-emblem" aria-hidden="true">✦</div>
+          <span class="admin-kicker">CONTROL ROOM ACCESS</span>
+          <h2 id="adminLoginTitle" class="section-title">Welcome back</h2>
+          <p class="section-meta admin-login-subtitle">Sign in with your administrator account to continue.</p>
+
+          <div id="adminNonAdminBanner" class="admin-nonadmin-banner" style="display: none;"></div>
+
+          <form id="signInForm" onsubmit="loginUser(event)" novalidate method="post">
+            <div class="form-group">
+              <label class="form-label" for="loginEmail">Admin email</label>
+              <input
+                type="email"
+                id="loginEmail"
+                class="form-control"
+                autocomplete="username"
+                placeholder="admin@gmail.com"
+                value="admin@gmail.com"
+              />
+              <span id="loginEmailError" class="error-text"></span>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="loginPassword">Password</label>
+              <input
+                type="password"
+                id="loginPassword"
+                class="form-control"
+                autocomplete="current-password"
+                placeholder="Enter your password"
+                value="admin123"
+              />
+              <span id="loginPasswordError" class="error-text"></span>
+            </div>
+            <button type="submit" class="btn btn-primary admin-login-submit">Enter admin dashboard <span aria-hidden="true">→</span></button>
+          </form>
+
+          <p class="admin-demo-note">
+            Demo access: <code>admin@gmail.com</code> / <code>admin123</code>
+          </p>
+          <p class="admin-demo-warning">
+            This project uses browser storage for demonstration. Use a secure server-side authentication system for
+            production.
+          </p>
+        </div>
+      </section>
+
+      <section id="adminPanel" class="admin-dashboard-section" aria-labelledby="adminPanelTitle" hidden>
+        <div class="admin-workspace">
+          <aside class="admin-sidebar" aria-label="Admin sidebar">
+            <a href="#adminOverview" class="admin-sidebar-brand" aria-label="EventAura admin home" data-admin-view="dashboard">
+              <span class="admin-sidebar-brand-mark" aria-hidden="true">✦</span>
+              <span>EVENT<span>AURA</span><small>ADMIN STUDIO</small></span>
+            </a>
+
+            <div class="admin-sidebar-profile">
+              <span class="admin-avatar" aria-hidden="true">EA</span>
+              <span class="admin-profile-copy">
+                <strong id="adminSidebarName">Administrator</strong>
+                <small>Workspace owner</small>
+              </span>
+              <span class="admin-live-dot" aria-label="Online"></span>
+            </div>
+            <div class="admin-sidebar-actions">
+              <a href="../index.html" class="admin-sidebar-site-link">
+                <span aria-hidden="true">↖</span> Return to main site
+              </a>
+              <button type="button" class="admin-sidebar-signout" onclick="logoutUser()">
+                <span aria-hidden="true">↪</span> Log out
+              </button>
+            </div>
+
+            <span class="admin-sidebar-label">WORKSPACE</span>
+            <nav class="admin-sidebar-nav" aria-label="Workspace sections">
+              <a class="admin-sidebar-link active" href="#adminOverview" data-admin-view="dashboard"><span aria-hidden="true">▦</span> Overview</a>
+              <a class="admin-sidebar-link" href="#adminAccountsSection" data-admin-view="dashboard" data-admin-target="adminAccountsSection"><span aria-hidden="true">◎</span> Accounts</a>
+              <a class="admin-sidebar-link" href="#adminRecentSection" data-admin-view="dashboard" data-admin-target="adminRecentSection"><span aria-hidden="true">◷</span> Recent activity</a>
+              <a class="admin-sidebar-link" href="#adminSystemSection" data-admin-view="dashboard" data-admin-target="adminSystemSection"><span aria-hidden="true">⚙</span> System tools</a>
+            </nav>
+
+            <span class="admin-sidebar-label admin-sidebar-label-spaced">MANAGEMENT</span>
+            <nav class="admin-sidebar-nav" aria-label="Management pages">
+              <a class="admin-sidebar-link" href="../event-management.html?adminEmbed=1" data-admin-view="events"><span aria-hidden="true">✦</span> Events</a>
+              <a class="admin-sidebar-link" href="../wedding-management.html?adminEmbed=1" data-admin-view="weddings"><span aria-hidden="true">♡</span> Weddings</a>
+              <a class="admin-sidebar-link" href="../services.html?adminEmbed=1" data-admin-view="services"><span aria-hidden="true">▣</span> Services</a>
+              <a class="admin-sidebar-link" href="../dashboard.html?adminEmbed=1" data-admin-view="analytics"><span aria-hidden="true">◫</span> Analytics</a>
+              <a class="admin-sidebar-link" href="../reports.html?adminEmbed=1" data-admin-view="reports"><span aria-hidden="true">▤</span> Reports</a>
+            </nav>
+
+            <div class="admin-sidebar-footer">
+              <span class="admin-session-badge"><span class="admin-live-dot"></span> Secure session</span>
+              <span class="admin-session-countdown">Idle timeout <strong id="adminSessionCountdown">02:00</strong></span>
+            </div>
+          </aside>
+
+          <div class="admin-main-content">
+          <div id="adminDashboardView" class="admin-dashboard">
+            <header id="adminOverview" class="admin-dashboard-header">
+              <div>
+                <span class="admin-kicker">EVENTAURA CONTROL ROOM</span>
+                <h1 id="adminPanelTitle" class="admin-title">Good to see you<span class="admin-title-period">.</span></h1>
+                <p id="adminSessionIdentity" class="section-meta" aria-live="polite"></p>
+              </div>
+              <div class="admin-dashboard-header-meta">
+                <span class="admin-date-label"><span class="admin-live-dot"></span> All systems operational</span>
+                <div class="admin-header-actions">
+                  <button type="button" class="btn btn-secondary btn-sm" onclick="adminExportDatabaseJSON()" title="Export JSON backup of database">
+                    Export JSON ⤓
+                  </button>
+                  <button type="button" class="btn btn-secondary btn-sm" onclick="adminRestoreSampleData()" title="Reset demo records to default">
+                    Restore Demo
+                  </button>
+                  <a href="../reports.html?adminEmbed=1" class="btn btn-primary btn-sm" data-admin-view="reports">
+                    View reports <span aria-hidden="true">↗</span>
+                  </a>
+                </div>
+              </div>
+            </header>
+
+            <div class="admin-section-heading">
+              <div>
+                <span class="admin-section-eyebrow">AT A GLANCE</span>
+                <h2 class="admin-section-title">Your workspace</h2>
+              </div>
+              <span class="admin-updated-label">Live data · Updated automatically</span>
+            </div>
+
+            <div class="admin-metrics-grid">
+              <article class="stat-card admin-metric-card">
+                <span class="admin-metric-icon" aria-hidden="true">✦</span>
+                <span class="stat-label">Events</span>
+                <span id="adminEventCount" class="stat-value">0</span>
+                <span class="admin-metric-note">In your portfolio</span>
+              </article>
+              <article class="stat-card admin-metric-card">
+                <span class="admin-metric-icon" aria-hidden="true">♡</span>
+                <span class="stat-label">Weddings</span>
+                <span id="adminWeddingCount" class="stat-value">0</span>
+                <span class="admin-metric-note">Celebrations planned</span>
+              </article>
+              <article class="stat-card admin-metric-card">
+                <span class="admin-metric-icon" aria-hidden="true">♧</span>
+                <span class="stat-label">Guests</span>
+                <span id="adminGuestCount" class="stat-value">0</span>
+                <span class="admin-metric-note">Across all occasions</span>
+              </article>
+              <article class="stat-card admin-metric-card">
+                <span class="admin-metric-icon" aria-hidden="true">▣</span>
+                <span class="stat-label">Bookings</span>
+                <span id="adminBookingCount" class="stat-value">0</span>
+                <span class="admin-metric-note">Services reserved</span>
+              </article>
+              <article class="stat-card admin-metric-card">
+                <span class="admin-metric-icon" aria-hidden="true">◷</span>
+                <span class="stat-label">Pending tasks</span>
+                <span id="adminPendingTaskCount" class="stat-value">0</span>
+                <span class="admin-metric-note">Need your attention</span>
+              </article>
+              <article class="stat-card admin-metric-card">
+                <span class="admin-metric-icon" aria-hidden="true">₹</span>
+                <span class="stat-label">Recorded expenses</span>
+                <span id="adminExpenseTotal" class="stat-value">₹0</span>
+                <span class="admin-metric-note">Total spend recorded</span>
+              </article>
+              <article class="stat-card admin-metric-card">
+                <span class="admin-metric-icon" aria-hidden="true">◎</span>
+                <span class="stat-label">Registered accounts</span>
+                <span id="adminAccountCount" class="stat-value">0</span>
+                <span class="admin-metric-note">Platform members</span>
+              </article>
+            </div>
+
+            <div class="admin-tables-grid">
+              <section id="adminAccountsSection" class="admin-table-card" aria-labelledby="adminAccountsTitle">
+                <div class="admin-table-heading">
+                  <div>
+                    <span class="admin-section-eyebrow">YOUR COMMUNITY</span>
+                    <h2 id="adminAccountsTitle" class="section-title">Registered accounts</h2>
+                    <p class="section-meta">Manage platform members, permissions, and roles</p>
+                  </div>
+                  <div class="admin-table-actions">
+                    <button type="button" class="btn btn-primary btn-sm" onclick="openAdminCreateUserModal()">
+                      + Add Account
+                    </button>
+                  </div>
+                </div>
+                <div class="table-responsive">
+                  <table class="data-table">
+                    <thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Actions</th></tr></thead>
+                    <tbody id="adminAccountsBody"></tbody>
+                  </table>
+                </div>
+              </section>
+
+              <section id="adminRecentSection" class="admin-table-card" aria-labelledby="adminRecentTitle">
+                <div class="admin-table-heading">
+                  <div>
+                    <span class="admin-section-eyebrow">LATEST UPDATES</span>
+                    <h2 id="adminRecentTitle" class="section-title">Recent events &amp; weddings</h2>
+                    <p class="section-meta">Latest additions to your schedule</p>
+                  </div>
+                  <span class="admin-table-icon" aria-hidden="true">✦</span>
+                </div>
+                <div class="table-responsive">
+                  <table class="data-table">
+                    <thead><tr><th>Type</th><th>Name</th><th>Date</th><th>Venue</th><th>Quick Action</th></tr></thead>
+                    <tbody id="adminRecentRecordsBody"></tbody>
+                  </table>
+                </div>
+              </section>
+            </div>
+
+            <!-- SYSTEM CONTROLS & DATA MAINTENANCE -->
+            <section id="adminSystemSection" class="admin-table-card" style="margin-top: 1.5rem;" aria-labelledby="adminSystemTitle">
+              <div class="admin-table-heading">
+                <div>
+                  <span class="admin-section-eyebrow">SYSTEM &amp; STORAGE CONTROLS</span>
+                  <h2 id="adminSystemTitle" class="section-title">Maintenance &amp; Data Tools</h2>
+                  <p class="section-meta">Administrative operations for backup, demo state restoration, and session control</p>
+                </div>
+                <span class="admin-table-icon" aria-hidden="true">⚙</span>
+              </div>
+              <div class="grid-3" style="margin-top: 1rem; gap: 1rem;">
+                <article class="surface-card" style="padding: 1.25rem;">
+                  <h3 class="form-card-title" style="font-size: 0.95rem;">Restore Demo Database</h3>
+                  <p class="section-meta" style="margin: 0.4rem 0 1rem; font-size: 0.8rem;">
+                    Re-seeds <code>eventAuraDB</code> with the official syllabus demo records for events, weddings, guests, venues, and bookings.
+                  </p>
+                  <button type="button" class="btn btn-secondary btn-sm" onclick="adminRestoreSampleData()">
+                    Restore Default Sample Data
+                  </button>
+                </article>
+                <article class="surface-card" style="padding: 1.25rem;">
+                  <h3 class="form-card-title" style="font-size: 0.95rem;">Export Data Backup</h3>
+                  <p class="section-meta" style="margin: 0.4rem 0 1rem; font-size: 0.8rem;">
+                    Download a full JSON snapshot of all active database collections and registered accounts for offline backup.
+                  </p>
+                  <button type="button" class="btn btn-secondary btn-sm" onclick="adminExportDatabaseJSON()">
+                    Download Database Backup (.json)
+                  </button>
+                </article>
+                <article class="surface-card" style="padding: 1.25rem;">
+                  <h3 class="form-card-title" style="font-size: 0.95rem;">Storage &amp; Session Health</h3>
+                  <p class="section-meta" style="margin: 0.4rem 0 1rem; font-size: 0.8rem;">
+                    Storage: <code id="adminStorageHealth">Active (localStorage)</code><br />
+                    Session: <code>2-Min Inactivity Timeout</code>
+                  </p>
+                  <button type="button" class="btn btn-secondary btn-sm" onclick="adminRefreshHealthCheck()">
+                    Refresh System Health
+                  </button>
+                </article>
+              </div>
+            </section>
+
+            <footer class="admin-content-footer">
+              <span>✦ EventAura Admin Studio</span>
+              <span>All your event details, together.</span>
+            </footer>
+          </div>
+
+          <section id="adminModuleView" class="admin-module-view" aria-live="polite" hidden>
+            <div class="admin-module-heading">
+              <div>
+                <span class="admin-kicker">EVENTAURA CONTROL ROOM</span>
+                <h1 id="adminModuleTitle" class="admin-title">Workspace</h1>
+                <p class="section-meta">Manage records here. Changes are shared with the main EventAura workspace.</p>
+              </div>
+              <button type="button" class="btn btn-secondary btn-sm" data-admin-view="dashboard">Back to overview</button>
+            </div>
+            <iframe id="adminModuleFrame" class="admin-module-frame" title="Admin workspace module"></iframe>
+          </section>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer id="adminSiteFooter" class="site-footer">
+      <div class="footer-inner">
+        <div><strong>✦ EVENTAURA</strong> · Admin Control Room</div>
+        <div>Demo administration workspace · Session expires after 2 minutes of inactivity</div>
+      </div>
+    </footer>
+
+    <!-- CREATE ACCOUNT MODAL (Admin Workspace) -->
+    <div id="adminCreateUserModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="adminCreateUserTitle">
+      <div class="modal-box">
+        <div class="modal-header">
+          <h2 id="adminCreateUserTitle" class="modal-title">Create New Account</h2>
+          <button type="button" class="modal-close" onclick="closeAdminCreateUserModal()" aria-label="Close">&times;</button>
+        </div>
+        <form id="adminCreateUserForm" onsubmit="adminCreateAccount(event)" novalidate>
+          <div class="form-group">
+            <label class="form-label" for="adminNewFullName">Full Name *</label>
+            <input type="text" id="adminNewFullName" class="form-control" placeholder="e.g. Maya Iyer" required />
+            <span id="adminNewFullNameError" class="error-text"></span>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="adminNewEmail">Email Address *</label>
+            <input type="email" id="adminNewEmail" class="form-control" placeholder="user@eventaura.in" required />
+            <span id="adminNewEmailError" class="error-text"></span>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label" for="adminNewPassword">Password (Min 6 chars) *</label>
+              <input type="password" id="adminNewPassword" class="form-control" placeholder="******" required />
+              <span id="adminNewPasswordError" class="error-text"></span>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="adminNewRole">System Role *</label>
+              <select id="adminNewRole" class="form-control" required>
+                <option value="User" selected>User (Standard Member)</option>
+                <option value="Organizer">Organizer</option>
+                <option value="Vendor">Vendor</option>
+                <option value="Client">Client</option>
+                <option value="Admin">Admin (Full Control)</option>
+              </select>
+              <span id="adminNewRoleError" class="error-text"></span>
+            </div>
+          </div>
+          <div class="form-actions" style="margin-top: 1.5rem; display: flex; justify-content: flex-end; gap: 0.75rem;">
+            <button type="button" class="btn btn-secondary" onclick="closeAdminCreateUserModal()">Cancel</button>
+            <button type="submit" class="btn btn-primary">Create Account</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <script src="../assets/app.js"></script>
+  </body>
+</html>

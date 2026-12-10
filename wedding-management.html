@@ -1,0 +1,492 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Weddings &amp; Guest Management – EventAura</title>
+    <meta
+      name="description"
+      content="Plan weddings and manage guest RSVP directories with client-side validation, persistent localStorage CRUD, search, and filters."
+    />
+    <link rel="stylesheet" href="assets/style.css" />
+  </head>
+  <body>
+    <!-- TOP NAVIGATION BAR -->
+    <header class="top-navbar">
+      <a href="index.html" class="brand-wordmark">✦ EVENT<span>AURA</span></a>
+
+      <nav class="nav-links" aria-label="Main Navigation">
+        <a href="index.html" class="nav-link">Home</a>
+        <a href="event-management.html" class="nav-link">Events</a>
+        <a href="wedding-management.html" class="nav-link active">Weddings</a>
+        <a href="dashboard.html" class="nav-link">Dashboard</a>
+        <a href="services.html" class="nav-link">Services</a>
+        <a href="reports.html" class="nav-link">Reports</a>
+        <a href="admin/index.html" class="nav-link">Admin</a>
+      </nav>
+
+      <div class="nav-actions">
+        <span id="navUserWelcome" class="user-welcome" style="display: none;"></span>
+        <button type="button" id="navAuthBtn" class="btn btn-primary btn-sm" onclick="handleAuthButtonClick()">
+          Sign In
+        </button>
+      </div>
+    </header>
+
+    <!-- MAIN WORKSPACE -->
+    <main class="main-container">
+      <!-- PHASE 2: HTTP SIMULATION LOG -->
+      <div class="http-simulation-banner">
+        <div>
+          <strong>Phase 2 Client-Server Flow:</strong>
+          <span id="httpSimulationLog">Ready for GET/POST operations...</span>
+        </div>
+        <div class="meta-inline">
+          Total Wedding Budget: <strong id="statWeddingBudget" class="tabular-nums">₹0</strong> · Average Wedding
+          Budget: <strong id="statAvgWeddingBudget" class="tabular-nums">₹0</strong>
+        </div>
+      </div>
+
+      <!-- PAGE HEADER -->
+      <div class="page-header">
+        <div>
+          <span class="page-kicker">PHASE 1, 2, 3 &amp; 4 · WEDDING &amp; GUEST RSVP MODULES</span>
+          <h1 class="page-title">Wedding &amp; Guest Management</h1>
+          <p class="page-subtitle">
+            Plan royal, destination, and traditional weddings while maintaining a live guest list with RSVP tracking
+            (Confirmed, Pending, Declined).
+          </p>
+        </div>
+
+        <div class="module-tabs" style="margin-bottom: 0;">
+          <button
+            type="button"
+            class="tab-btn active"
+            onclick="switchModuleSection('weddingsModuleSection', this)"
+          >
+            01. Weddings Directory
+          </button>
+          <button type="button" class="tab-btn" onclick="switchModuleSection('guestsModuleSection', this)">
+            02. Guest List &amp; RSVPs
+          </button>
+        </div>
+      </div>
+
+      <!-- ==================================================================
+           SECTION 1: WEDDING FORM & DIRECTORY
+           ================================================================== -->
+      <section id="weddingsModuleSection" class="module-tab-section">
+        <div class="split-workspace">
+          <!-- WEDDING FORM (Phase 1 Requirement 4) -->
+          <div class="surface-card gold-accent">
+            <h2 class="form-card-title">Create / Edit Wedding</h2>
+            <p class="form-card-subtitle">Complete all ceremony details with client-side validation.</p>
+
+            <form id="weddingForm" onsubmit="addWedding(event)" novalidate>
+              <input type="hidden" id="weddingEditId" value="" />
+
+              <div class="form-group">
+                <label class="form-label" for="weddingName">Wedding Name</label>
+                <input
+                  type="text"
+                  id="weddingName"
+                  class="form-control"
+                  placeholder="e.g. Royal Wedding"
+                />
+                <span id="weddingNameError" class="error-text"></span>
+              </div>
+
+              <div class="form-row">
+                <div class="form-group">
+                  <label class="form-label" for="weddingDate">Wedding Date</label>
+                  <input type="date" id="weddingDate" class="form-control" />
+                  <span id="weddingDateError" class="error-text"></span>
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="weddingType">Wedding Type</label>
+                  <select id="weddingType" class="form-control">
+                    <option value="">Select Type</option>
+                    <option value="Royal">Royal</option>
+                    <option value="Destination">Destination</option>
+                    <option value="Traditional">Traditional</option>
+                    <option value="Intimate">Intimate</option>
+                  </select>
+                  <span id="weddingTypeError" class="error-text"></span>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="weddingVenue">Venue</label>
+                <select id="weddingVenue" class="form-control dynamic-venue-select">
+                  <option value="">Select Venue</option>
+                </select>
+                <span id="weddingVenueError" class="error-text"></span>
+              </div>
+
+              <div class="form-row">
+                <div class="form-group">
+                  <label class="form-label" for="weddingGuests">Number of Guests</label>
+                  <input
+                    type="number"
+                    id="weddingGuests"
+                    class="form-control"
+                    placeholder="e.g. 250"
+                    min="1"
+                  />
+                  <span id="weddingGuestsError" class="error-text"></span>
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="weddingBudget">Budget (₹)</label>
+                  <input
+                    type="number"
+                    id="weddingBudget"
+                    class="form-control"
+                    placeholder="e.g. 850000"
+                    min="1"
+                  />
+                  <span id="weddingBudgetError" class="error-text"></span>
+                </div>
+              </div>
+
+              <div class="form-row">
+                <div class="form-group">
+                  <label class="form-label" for="brideName">Bride Name</label>
+                  <input
+                    type="text"
+                    id="brideName"
+                    class="form-control"
+                    placeholder="e.g. Ananya Sharma"
+                  />
+                  <span id="brideNameError" class="error-text"></span>
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="groomName">Groom Name</label>
+                  <input
+                    type="text"
+                    id="groomName"
+                    class="form-control"
+                    placeholder="e.g. Vikramaditya Singh"
+                  />
+                  <span id="groomNameError" class="error-text"></span>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="weddingContact">Contact Number</label>
+                <input
+                  type="tel"
+                  id="weddingContact"
+                  class="form-control"
+                  placeholder="10-digit family contact"
+                />
+                <span id="weddingContactError" class="error-text"></span>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="weddingDescription">Wedding Description</label>
+                <textarea
+                  id="weddingDescription"
+                  class="form-control"
+                  placeholder="Ceremony schedule, rituals, and hospitality notes..."
+                ></textarea>
+                <span id="weddingDescriptionError" class="error-text"></span>
+              </div>
+
+              <div class="form-actions">
+                <button type="submit" id="weddingSubmitBtn" class="btn btn-primary">Add Wedding</button>
+                <button type="button" class="btn btn-secondary" onclick="clearWeddingForm()">
+                  Clear Form
+                </button>
+              </div>
+            </form>
+          </div>
+
+          <!-- WEDDINGS TABLE + SEARCH & FILTERS -->
+          <div>
+            <div class="section-header">
+              <div>
+                <h2 class="section-title">Scheduled Weddings</h2>
+                <p class="section-meta">Filter weddings by Wedding Type, Date, or Budget ceiling</p>
+              </div>
+            </div>
+
+            <div class="toolbar-panel">
+              <div class="toolbar-group">
+                <input
+                  type="search"
+                  id="weddingSearchInput"
+                  class="form-control toolbar-input"
+                  placeholder="Search by Wedding Name, Bride, Groom, or Venue..."
+                  oninput="displayWeddings()"
+                />
+
+                <select id="weddingTypeFilter" class="form-control toolbar-select" onchange="displayWeddings()">
+                  <option value="">All Wedding Types</option>
+                  <option value="Royal">Royal</option>
+                  <option value="Destination">Destination</option>
+                  <option value="Traditional">Traditional</option>
+                  <option value="Intimate">Intimate</option>
+                </select>
+
+                <input
+                  type="date"
+                  id="weddingDateFilter"
+                  class="form-control toolbar-select"
+                  onchange="displayWeddings()"
+                />
+
+                <select id="weddingBudgetFilter" class="form-control toolbar-select" onchange="displayWeddings()">
+                  <option value="">Any Budget</option>
+                  <option value="700000">Up to ₹7,00,000</option>
+                  <option value="1000000">Up to ₹10,00,000</option>
+                  <option value="2000000">Up to ₹20,00,000</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="table-responsive">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Wedding &amp; Couple</th>
+                    <th>Date</th>
+                    <th>Venue</th>
+                    <th class="text-right">Guests</th>
+                    <th class="text-right">Budget</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="weddingsTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================================================================
+           SECTION 2: GUESTS & RSVP PROCESSING (Phase 1 + Phase 3 + Phase 4)
+           ================================================================== -->
+      <section id="guestsModuleSection" class="module-tab-section" style="display: none;">
+        <!-- PHASE 4 GUEST PROCESSING SUMMARY CARDS -->
+        <div class="grid-4" style="margin-bottom: 2rem;">
+          <div class="stat-card">
+            <span class="stat-label">Total Guests</span>
+            <span class="stat-value" id="guestTotalCount">0</span>
+            <span class="stat-subtext">Across all events &amp; weddings</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-label">Confirmed Guests</span>
+            <span class="stat-value status-confirmed" id="guestConfirmedCount">0</span>
+            <span class="stat-subtext">RSVP Accepted</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-label">Pending Guests</span>
+            <span class="stat-value status-pending" id="guestPendingCount">0</span>
+            <span class="stat-subtext">Awaiting Response</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-label">Declined Guests</span>
+            <span class="stat-value status-declined" id="guestDeclinedCount">0</span>
+            <span class="stat-subtext">Not Attending</span>
+          </div>
+        </div>
+
+        <div class="split-workspace">
+          <!-- GUEST FORM -->
+          <div class="surface-card gold-accent">
+            <h2 class="form-card-title">Add / Edit Guest</h2>
+            <p class="form-card-subtitle">Register VIPs and family guests with RSVP tracking.</p>
+
+            <form id="guestForm" onsubmit="addGuest(event)" novalidate>
+              <input type="hidden" id="guestEditId" value="" />
+
+              <div class="form-group">
+                <label class="form-label" for="guestName">Guest Name</label>
+                <input
+                  type="text"
+                  id="guestName"
+                  class="form-control"
+                  placeholder="e.g. Dr. Siddharth Rao"
+                />
+                <span id="guestNameError" class="error-text"></span>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="guestEmail">Email</label>
+                <input
+                  type="email"
+                  id="guestEmail"
+                  class="form-control"
+                  placeholder="guest@example.com"
+                />
+                <span id="guestEmailError" class="error-text"></span>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="guestPhone">Phone Number</label>
+                <input
+                  type="tel"
+                  id="guestPhone"
+                  class="form-control"
+                  placeholder="10-digit mobile number"
+                />
+                <span id="guestPhoneError" class="error-text"></span>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="guestEvent">Event / Wedding</label>
+                <select id="guestEvent" class="form-control dynamic-event-wedding-select">
+                  <option value="">Select Event or Wedding</option>
+                </select>
+                <span id="guestEventError" class="error-text"></span>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="guestRsvp">RSVP Status</label>
+                <select id="guestRsvp" class="form-control">
+                  <option value="Confirmed">Confirmed</option>
+                  <option value="Pending">Pending</option>
+                  <option value="Declined">Declined</option>
+                </select>
+                <span id="guestRsvpError" class="error-text"></span>
+              </div>
+
+              <div class="form-actions">
+                <button type="submit" id="guestSubmitBtn" class="btn btn-primary">Add Guest</button>
+                <button type="reset" class="btn btn-secondary" onclick="clearFormErrors(document.getElementById('guestForm'))">
+                  Clear
+                </button>
+              </div>
+            </form>
+          </div>
+
+          <!-- GUESTS TABLE + SEARCH BY NAME/EMAIL + FILTER BY RSVP -->
+          <div>
+            <div class="section-header">
+              <div>
+                <h2 class="section-title">Guest RSVP Directory</h2>
+                <p class="section-meta">Search guests by Name or Email and filter by RSVP Status</p>
+              </div>
+            </div>
+
+            <div class="toolbar-panel">
+              <div class="toolbar-group">
+                <input
+                  type="search"
+                  id="guestSearchInput"
+                  class="form-control toolbar-input"
+                  placeholder="Search guests by Name or Email..."
+                  oninput="displayGuests()"
+                />
+
+                <select id="guestRsvpFilter" class="form-control toolbar-select" onchange="displayGuests()">
+                  <option value="">All RSVP Statuses</option>
+                  <option value="Confirmed">Confirmed</option>
+                  <option value="Pending">Pending</option>
+                  <option value="Declined">Declined</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="table-responsive">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Guest Name &amp; Email</th>
+                    <th>Phone</th>
+                    <th>Assigned Event / Wedding</th>
+                    <th>RSVP Status</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="guestsTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- RECORD DETAILS MODAL -->
+    <div id="detailModalBackdrop" class="modal-backdrop" role="dialog" aria-modal="true">
+      <div class="modal-box">
+        <div class="modal-header">
+          <h2 id="detailModalTitle" class="modal-title">Wedding Details</h2>
+          <button type="button" class="modal-close" onclick="closeDetailModal()" aria-label="Close">&times;</button>
+        </div>
+        <div id="detailModalContent"></div>
+        <div class="form-actions">
+          <button type="button" class="btn btn-secondary" style="width: 100%;" onclick="closeDetailModal()">
+            Close Details
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- SIGN IN / SIGN UP MODAL -->
+    <div id="authModalBackdrop" class="modal-backdrop" role="dialog" aria-modal="true">
+      <div class="modal-box">
+        <div class="modal-header">
+          <h2 class="modal-title">Account Access</h2>
+          <button type="button" class="modal-close" onclick="closeAuthModal()" aria-label="Close">&times;</button>
+        </div>
+        <div class="module-tabs" style="width: 100%; justify-content: center;">
+          <button type="button" id="tabSignInBtn" class="tab-btn active" onclick="switchAuthTab('signin')">Sign In</button>
+          <button type="button" id="tabSignUpBtn" class="tab-btn" onclick="switchAuthTab('signup')">Sign Up</button>
+        </div>
+        <form id="signInForm" onsubmit="loginUser(event)" novalidate>
+          <div class="form-group">
+            <label class="form-label" for="loginEmail">Email Address</label>
+            <input type="email" id="loginEmail" class="form-control" value="planner@eventaura.in" />
+            <span id="loginEmailError" class="error-text"></span>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="loginPassword">Password</label>
+            <input type="password" id="loginPassword" class="form-control" value="password123" />
+            <span id="loginPasswordError" class="error-text"></span>
+          </div>
+          <div class="form-actions">
+            <button type="submit" class="btn btn-primary" style="width: 100%;">Sign In to Session</button>
+          </div>
+        </form>
+        <form id="signUpForm" onsubmit="registerUser(event)" style="display: none;" novalidate>
+          <div class="form-group">
+            <label class="form-label" for="regFullName">Full Name</label>
+            <input type="text" id="regFullName" class="form-control" />
+            <span id="regFullNameError" class="error-text"></span>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="regEmail">Email Address</label>
+            <input type="email" id="regEmail" class="form-control" />
+            <span id="regEmailError" class="error-text"></span>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label" for="regPassword">Password</label>
+              <input type="password" id="regPassword" class="form-control" />
+              <span id="regPasswordError" class="error-text"></span>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="regConfirmPassword">Confirm Password</label>
+              <input type="password" id="regConfirmPassword" class="form-control" />
+              <span id="regConfirmPasswordError" class="error-text"></span>
+            </div>
+          </div>
+          <div class="form-actions">
+            <button type="submit" class="btn btn-primary" style="width: 100%;">Create Account &amp; Sign In</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- FOOTER -->
+    <footer class="site-footer">
+      <div class="footer-inner">
+        <div><strong>✦ EVENTAURA</strong> · Event &amp; Wedding Management System</div>
+        <div>Built with Pure HTML5, CSS3 &amp; Vanilla JavaScript</div>
+      </div>
+    </footer>
+
+    <script src="assets/app.js"></script>
+  </body>
+</html>

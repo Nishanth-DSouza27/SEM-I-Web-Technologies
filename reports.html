@@ -1,0 +1,304 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Reports &amp; Viva Verification – EventAura</title>
+    <meta
+      name="description"
+      content="Generate dynamic EventAura summary reports, print via window.print(), and execute the 15 Web Technology syllabus test cases."
+    />
+    <link rel="stylesheet" href="assets/style.css" />
+  </head>
+  <body>
+    <!-- TOP NAVIGATION BAR -->
+    <header class="top-navbar">
+      <a href="index.html" class="brand-wordmark">✦ EVENT<span>AURA</span></a>
+
+      <nav class="nav-links" aria-label="Main Navigation">
+        <a href="index.html" class="nav-link">Home</a>
+        <a href="event-management.html" class="nav-link">Events</a>
+        <a href="wedding-management.html" class="nav-link">Weddings</a>
+        <a href="dashboard.html" class="nav-link">Dashboard</a>
+        <a href="services.html" class="nav-link">Services</a>
+        <a href="reports.html" class="nav-link active">Reports</a>
+        <a href="admin/index.html" class="nav-link">Admin</a>
+      </nav>
+
+      <div class="nav-actions">
+        <span id="navUserWelcome" class="user-welcome" style="display: none;"></span>
+        <button type="button" id="navAuthBtn" class="btn btn-primary btn-sm" onclick="handleAuthButtonClick()">
+          Sign In
+        </button>
+      </div>
+    </header>
+
+    <!-- MAIN WORKSPACE -->
+    <main class="main-container" id="generatedReportContainer">
+      <!-- PHASE 2: HTTP SIMULATION LOG -->
+      <div class="http-simulation-banner no-print">
+        <div>
+          <strong>Phase 2 Client-Server Flow:</strong>
+          <span id="httpSimulationLog">Report generator ready...</span>
+        </div>
+        <div class="table-actions">
+          <button type="button" class="btn btn-secondary btn-sm" onclick="generateReport()">
+            Generate Report
+          </button>
+          <button type="button" class="btn btn-primary btn-sm" onclick="printReport()">
+            Print Report
+          </button>
+        </div>
+      </div>
+
+      <!-- PAGE HEADER -->
+      <div class="page-header">
+        <div>
+          <span class="page-kicker">PHASE 4 · CLO3 · EXECUTIVE SUMMARY &amp; PRINTABLE REPORT</span>
+          <h1 class="page-title">EventAura Master Summary Report</h1>
+          <p class="page-subtitle" id="reportGeneratedTimestamp">
+            Generated dynamically from persistent localStorage records.
+          </p>
+        </div>
+
+        <div class="table-actions no-print">
+          <button type="button" class="btn btn-secondary" onclick="generateReport()">
+            Refresh / Generate Report
+          </button>
+          <button type="button" class="btn btn-primary" onclick="printReport()">
+            Print Report (window.print)
+          </button>
+        </div>
+      </div>
+
+      <!-- ==================================================================
+           1. REPORT FINANCIAL & OPERATIONAL TOTALS (Phase 4 Requirement 6)
+           ================================================================== -->
+      <section class="section-block">
+        <div class="section-header">
+          <h2 class="section-title">01. Executive Summary Metrics</h2>
+        </div>
+
+        <div class="grid-4" style="margin-bottom: 1.25rem;">
+          <div class="stat-card">
+            <span class="stat-label">Total Events</span>
+            <span class="stat-value" id="repTotalEvents">0</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-label">Total Weddings</span>
+            <span class="stat-value" id="repTotalWeddings">0</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-label">Total Guests</span>
+            <span class="stat-value" id="repTotalGuests">0</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-label">Total Bookings</span>
+            <span class="stat-value" id="repTotalBookings">0</span>
+          </div>
+        </div>
+
+        <div class="grid-4">
+          <div class="stat-card">
+            <span class="stat-label">Total Combined Budget</span>
+            <span class="stat-value" id="repTotalBudget">₹0</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-label">Average Event Budget</span>
+            <span class="stat-value" id="repAverageBudget">₹0</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-label">Total Expenses</span>
+            <span class="stat-value status-pending" id="repTotalExpenses">₹0</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-label">Remaining Net Budget</span>
+            <span class="stat-value status-confirmed" id="repRemainingBudget">₹0</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================================================================
+           2. UPCOMING EVENTS & WEDDINGS SCHEDULE
+           ================================================================== -->
+      <section class="section-block">
+        <div class="section-header">
+          <div>
+            <h2 class="section-title">02. Upcoming Events &amp; Weddings Schedule</h2>
+            <p class="section-meta">Chronologically sorted schedule compiled from stored records</p>
+          </div>
+        </div>
+
+        <div class="table-responsive">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Title</th>
+                <th>Category</th>
+                <th>Date</th>
+                <th>Venue</th>
+                <th class="text-right">Guests</th>
+                <th class="text-right">Allocated Budget</th>
+              </tr>
+            </thead>
+            <tbody id="reportUpcomingEventsBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ==================================================================
+           3. PENDING TASKS & EXPENSE LEDGER BREAKDOWN
+           ================================================================== -->
+      <section class="section-block">
+        <div class="grid-2">
+          <div>
+            <div class="section-header">
+              <div>
+                <h2 class="section-title">03. Pending Action Tasks</h2>
+                <p class="section-meta">Operational items requiring completion</p>
+              </div>
+            </div>
+            <div class="table-responsive">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Task Name</th>
+                    <th>Event / Wedding</th>
+                    <th>Priority</th>
+                    <th>Due Date</th>
+                  </tr>
+                </thead>
+                <tbody id="reportPendingTasksBody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div>
+            <div class="section-header">
+              <div>
+                <h2 class="section-title">04. Recorded Expense Statement</h2>
+                <p class="section-meta">Itemized expenditure deducted from total budget</p>
+              </div>
+            </div>
+            <div class="table-responsive">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Event / Wedding</th>
+                    <th>Category</th>
+                    <th>Date</th>
+                    <th>Description</th>
+                    <th class="text-right">Amount</th>
+                  </tr>
+                </thead>
+                <tbody id="reportExpensesBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================================================================
+           4. VIVA & LABORATORY TEST CASES VERIFICATION (15 Syllabus Tests)
+           ================================================================== -->
+      <section class="section-block no-print">
+        <div class="section-header">
+          <div>
+            <h2 class="section-title">05. Web Technology Laboratory Test Suite (15 Test Cases)</h2>
+            <p class="section-meta">Interactive verification of all 15 syllabus testing requirements</p>
+          </div>
+          <button type="button" class="btn btn-primary btn-sm" onclick="runVivaTestSuite()">
+            Run All 15 Test Cases
+          </button>
+        </div>
+
+        <div class="table-responsive">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Test #</th>
+                <th>Test Case Description</th>
+                <th>Result</th>
+                <th>Implementation Verification Details</th>
+              </tr>
+            </thead>
+            <tbody id="vivaTestSuiteBody">
+              <tr>
+                <td colspan="4">
+                  Click <strong>"Run All 15 Test Cases"</strong> above to execute and verify all 15 functional test
+                  scenarios against the live application state.
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+
+    <!-- SIGN IN / SIGN UP MODAL -->
+    <div id="authModalBackdrop" class="modal-backdrop no-print" role="dialog" aria-modal="true">
+      <div class="modal-box">
+        <div class="modal-header">
+          <h2 class="modal-title">Account Access</h2>
+          <button type="button" class="modal-close" onclick="closeAuthModal()" aria-label="Close">&times;</button>
+        </div>
+        <div class="module-tabs" style="width: 100%; justify-content: center;">
+          <button type="button" id="tabSignInBtn" class="tab-btn active" onclick="switchAuthTab('signin')">Sign In</button>
+          <button type="button" id="tabSignUpBtn" class="tab-btn" onclick="switchAuthTab('signup')">Sign Up</button>
+        </div>
+        <form id="signInForm" onsubmit="loginUser(event)" novalidate>
+          <div class="form-group">
+            <label class="form-label" for="loginEmail">Email Address</label>
+            <input type="email" id="loginEmail" class="form-control" value="planner@eventaura.in" />
+            <span id="loginEmailError" class="error-text"></span>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="loginPassword">Password</label>
+            <input type="password" id="loginPassword" class="form-control" value="password123" />
+            <span id="loginPasswordError" class="error-text"></span>
+          </div>
+          <div class="form-actions">
+            <button type="submit" class="btn btn-primary" style="width: 100%;">Sign In to Session</button>
+          </div>
+        </form>
+        <form id="signUpForm" onsubmit="registerUser(event)" style="display: none;" novalidate>
+          <div class="form-group">
+            <label class="form-label" for="regFullName">Full Name</label>
+            <input type="text" id="regFullName" class="form-control" />
+            <span id="regFullNameError" class="error-text"></span>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="regEmail">Email Address</label>
+            <input type="email" id="regEmail" class="form-control" />
+            <span id="regEmailError" class="error-text"></span>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label" for="regPassword">Password</label>
+              <input type="password" id="regPassword" class="form-control" />
+              <span id="regPasswordError" class="error-text"></span>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="regConfirmPassword">Confirm Password</label>
+              <input type="password" id="regConfirmPassword" class="form-control" />
+              <span id="regConfirmPasswordError" class="error-text"></span>
+            </div>
+          </div>
+          <div class="form-actions">
+            <button type="submit" class="btn btn-primary" style="width: 100%;">Create Account &amp; Sign In</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- FOOTER -->
+    <footer class="site-footer no-print">
+      <div class="footer-inner">
+        <div><strong>✦ EVENTAURA</strong> · Event &amp; Wedding Management System</div>
+        <div>Built with Pure HTML5, CSS3 &amp; Vanilla JavaScript</div>
+      </div>
+    </footer>
+
+    <script src="assets/app.js"></script>
+  </body>
+</html>
